@@ -1,201 +1,77 @@
-﻿using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Runtime.CompilerServices;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using System.Collections.ObjectModel;
 using System.Windows;
 using WpfApp2.Models;
 using WpfApp2.Services;
 
 namespace WpfApp2.ViewModels
 {
-    public class MainViewModel : INotifyPropertyChanged
+    public partial class MainViewModel : ObservableObject
     {
         // ===== КОЛЛЕКЦИИ =====
 
-        public ObservableCollection<ProjectModel> Projects { get; set; }
-        public ObservableCollection<ProjectModel> FilteredProjects { get; set; }
+        public ObservableCollection<ProjectModel> Projects { get; set; } = new();
+        public ObservableCollection<ProjectModel> FilteredProjects { get; set; } = new();
 
-        public ObservableCollection<TaskModel> Tasks { get; set; }
-        public ObservableCollection<TaskModel> FilteredTasks { get; set; }
+        public ObservableCollection<TaskModel> Tasks { get; set; } = new();
+        public ObservableCollection<TaskModel> FilteredTasks { get; set; } = new();
 
-        public ObservableCollection<TaskModel> TasksForSelectedProject { get; set; }
+        public ObservableCollection<TaskModel> TasksForSelectedProject { get; set; } = new();
 
-        public ObservableCollection<SubTaskModel> FilteredSubTasks { get; set; }
+        public ObservableCollection<SubTaskModel> FilteredSubTasks { get; set; } = new();
 
-        public ObservableCollection<string> StatusStatistics { get; set; }
-        public ObservableCollection<string> ProjectStatistics { get; set; }
+        public ObservableCollection<string> StatusStatistics { get; set; } = new();
+        public ObservableCollection<string> ProjectStatistics { get; set; } = new();
 
 
         // ===== ВЫБРАННЫЕ ОБЪЕКТЫ =====
+        [ObservableProperty]
+        private ProjectModel? selectedProject;
 
-        private ProjectModel selectedProject;
-        public ProjectModel SelectedProject
-        {
-            get => selectedProject;
-            set
-            {
-                selectedProject = value;
-                OnPropertyChanged();
-            }
-        }
+        [ObservableProperty]
+        private ProjectModel? selectedTaskProject;
 
-        private ProjectModel selectedTaskProject;
-        public ProjectModel SelectedTaskProject
-        {
-            get => selectedTaskProject;
-            set
-            {
-                selectedTaskProject = value;
-                OnPropertyChanged();
 
-                FilterTasks();
-            }
-        }
+        [ObservableProperty]
+        private ProjectModel? selectedSubProject;
 
-        private ProjectModel selectedSubProject;
-        public ProjectModel SelectedSubProject
-        {
-            get => selectedSubProject;
-            set
-            {
-                selectedSubProject = value;
-                OnPropertyChanged();
 
-                UpdateTasksForProject();
-            }
-        }
+        [ObservableProperty]
+        private TaskModel? selectedTask;
 
-        private TaskModel selectedTask;
-        public TaskModel SelectedTask
-        {
-            get => selectedTask;
-            set
-            {
-                selectedTask = value;
-                OnPropertyChanged();
-            }
-        }
 
-        private TaskModel selectedParentTask;
+        [ObservableProperty]
+        private TaskModel? selectedParentTask;
 
-        public TaskModel SelectedParentTask
-        {
-            get => selectedParentTask;
-            set
-            {
-                selectedParentTask = value;
-                OnPropertyChanged();
 
-                if (selectedParentTask != null &&
-                    selectedParentTask.SubTasks == null)
-                {
-                    selectedParentTask.SubTasks =
-                        new ObservableCollection<SubTaskModel>();
-                }
+        [ObservableProperty]
+        private SubTaskModel? selectedSubTask;
 
-                FilterSubTasks();
-            }
-        }
 
-        private SubTaskModel selectedSubTask;
-        public SubTaskModel SelectedSubTask
-        {
-            get => selectedSubTask;
-            set
-            {
-                selectedSubTask = value;
-                OnPropertyChanged();
-            }
-        }
-
-        private ProjectModel selectedStatisticsProject;
-        public ProjectModel SelectedStatisticsProject
-        {
-            get => selectedStatisticsProject;
-            set
-            {
-                selectedStatisticsProject = value;
-                OnPropertyChanged();
-                UpdateStatistics();
-            }
-        }
+        [ObservableProperty]
+        private ProjectModel? selectedStatisticsProject;
 
         // ===== ПОИСК =====
-
-        private string projectSearchText;
-        public string ProjectSearchText
-        {
-            get => projectSearchText;
-            set
-            {
-                projectSearchText = value;
-                OnPropertyChanged();
-                FilterProjects();
-            }
-        }
-
-        private string taskSearchText;
-        public string TaskSearchText
-        {
-            get => taskSearchText;
-            set
-            {
-                taskSearchText = value;
-                OnPropertyChanged();
-                FilterTasks();
-            }
-        }
-
-        private string subTaskSearchText;
-        public string SubTaskSearchText
-        {
-            get => subTaskSearchText;
-            set
-            {
-                subTaskSearchText = value;
-                OnPropertyChanged();
-                FilterSubTasks();
-            }
-        }
+        [ObservableProperty]
+        private string? projectSearchText;
 
 
+        [ObservableProperty]
+        private string? taskSearchText;
+
+
+        [ObservableProperty]
+        private string? subTaskSearchText;
 
         // ===== ФИЛЬТРЫ =====
+        [ObservableProperty]
         private PriorityType? selectedPriorityFilter;
-        public PriorityType? SelectedPriorityFilter
-        {
-            get => selectedPriorityFilter;
-            set
-            {
-                selectedPriorityFilter = value;
-                OnPropertyChanged();
-                FilterTasks();
-            }
-        }
 
+        [ObservableProperty]
         private TaskStatusType? selectedStatusFilter;
-        public TaskStatusType? SelectedStatusFilter
-        {
-            get => selectedStatusFilter;
-            set
-            {
-                selectedStatusFilter = value;
-                OnPropertyChanged();
-                FilterTasks();
-            }
-        }
 
         // ===== КОМАНДЫ =====
-
-        public RelayCommand AddProjectCommand { get; }
-        public RelayCommand DeleteProjectCommand { get; }
-
-        public RelayCommand AddTaskCommand { get; }
-        public RelayCommand DeleteTaskCommand { get; }
-
-        public RelayCommand AddSubTaskCommand { get; }
-        public RelayCommand DeleteSubTaskCommand { get; }
-
-        public RelayCommand ShowAllTasksCommand { get; }
 
         public Array Priorities => Enum.GetValues(typeof(PriorityType));
         public Array Statuses => Enum.GetValues(typeof(TaskStatusType));
@@ -204,40 +80,30 @@ namespace WpfApp2.ViewModels
 
         public MainViewModel()
         {
-            Projects = new ObservableCollection<ProjectModel>();
-            FilteredProjects = new ObservableCollection<ProjectModel>();
-
-            Tasks = new ObservableCollection<TaskModel>();
-            FilteredTasks = new ObservableCollection<TaskModel>();
-
-            TasksForSelectedProject = new ObservableCollection<TaskModel>();
-            FilteredSubTasks = new ObservableCollection<SubTaskModel>();
-
-            StatusStatistics = new ObservableCollection<string>();
-            ProjectStatistics = new ObservableCollection<string>();
-
             Load();
-
-            AddProjectCommand = new RelayCommand(_ => AddProject());
-            DeleteProjectCommand = new RelayCommand(_ => DeleteProject());
-
-            AddTaskCommand = new RelayCommand(_ => AddTask());
-            DeleteTaskCommand = new RelayCommand(_ => DeleteTask());
-
-            AddSubTaskCommand = new RelayCommand(_ => AddSubTask());
-
-            DeleteSubTaskCommand = new RelayCommand(_ => DeleteSubTask());
-
-            ShowAllTasksCommand = new RelayCommand(_ => ShowAllTasks());
 
             FilterProjects();
             FilterTasks();
             UpdateStatistics();
         }
 
+        [RelayCommand]
+        private void SaveChanges()
+        {
+            Save();
+
+            MessageBox.Show(
+                "Изменения успешно сохранены!",
+                "Сохранение",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+
+
 
         // ===== ПРОЕКТЫ =====
 
+        [RelayCommand]
         private void AddProject()
         {
             Projects.Add(new ProjectModel()
@@ -250,17 +116,15 @@ namespace WpfApp2.ViewModels
             UpdateStatistics();
         }
 
+        [RelayCommand]
         private void DeleteProject()
         {
             if (SelectedProject == null)
-            {
-                MessageBox.Show("Выберите проект");
                 return;
-            }
 
-            MessageBoxResult result = MessageBox.Show(
-                $"Удалить проект \"{SelectedProject.Name}\"?",
-                "Подтверждение удаления",
+            var result = MessageBox.Show(
+                "Удалить проект?",
+                "Подтверждение",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
 
@@ -270,10 +134,10 @@ namespace WpfApp2.ViewModels
 
                 FilterProjects();
                 UpdateStatistics();
-                Save();
             }
         }
 
+        [RelayCommand]
         private void FilterProjects()
         {
             FilteredProjects.Clear();
@@ -291,6 +155,7 @@ namespace WpfApp2.ViewModels
 
         // ===== ЗАДАЧИ =====
 
+        [RelayCommand]
         private void AddTask()
         {
             if (SelectedTaskProject == null)
@@ -312,6 +177,7 @@ namespace WpfApp2.ViewModels
             UpdateStatistics();
         }
 
+        [RelayCommand]
         private void DeleteTask()
         {
             if (SelectedTask == null)
@@ -336,6 +202,7 @@ namespace WpfApp2.ViewModels
             }
         }
 
+        [RelayCommand]
         private void UpdateTasksForProject()
         {
             TasksForSelectedProject.Clear();
@@ -350,6 +217,7 @@ namespace WpfApp2.ViewModels
             }
         }
 
+        [RelayCommand]
         private void FilterTasks()
         {
             FilteredTasks.Clear();
@@ -386,6 +254,7 @@ namespace WpfApp2.ViewModels
 
         // ===== ПОДЗАДАЧИ =====
 
+        [RelayCommand]
         private void AddSubTask()
         {
             if (SelectedParentTask == null)
@@ -410,6 +279,7 @@ namespace WpfApp2.ViewModels
             Save();
         }
 
+        [RelayCommand]
         private void DeleteSubTask()
         {
             if (SelectedParentTask == null ||
@@ -437,6 +307,7 @@ namespace WpfApp2.ViewModels
             }
         }
 
+        [RelayCommand]
         private void CheckTaskCompletion(TaskModel task)
         {
             if (task == null)
@@ -458,7 +329,7 @@ namespace WpfApp2.ViewModels
             UpdateStatistics();
         }
 
-
+        [RelayCommand]
         private void FilterSubTasks()
         {
             FilteredSubTasks.Clear();
@@ -483,6 +354,7 @@ namespace WpfApp2.ViewModels
                 FilteredSubTasks.Add(subTask);
         }
 
+        [RelayCommand]
         private void ShowAllTasks()
         {
             SelectedTaskProject = null;
@@ -494,7 +366,7 @@ namespace WpfApp2.ViewModels
         }
 
         // ===== СТАТИСТИКА =====
-
+        [RelayCommand]
         private void UpdateStatistics()
         {
             StatusStatistics.Clear();
@@ -548,16 +420,54 @@ namespace WpfApp2.ViewModels
                 ?? new ObservableCollection<ProjectModel>();
         }
 
+        //-----------
 
-        // ===== INotifyPropertyChanged =====
-
-        public event PropertyChangedEventHandler PropertyChanged;
-
-        private void OnPropertyChanged(
-            [CallerMemberName] string propertyName = "")
+        partial void OnProjectSearchTextChanged(string? value)
         {
-            PropertyChanged?.Invoke(this,
-                new PropertyChangedEventArgs(propertyName));
+            FilterProjects();
+        }
+
+        partial void OnTaskSearchTextChanged(string? value)
+        {
+            FilterTasks();
+        }
+
+        partial void OnSubTaskSearchTextChanged(string? value)
+        {
+            FilterSubTasks();
+        }
+
+        partial void OnSelectedTaskProjectChanged(ProjectModel? value)
+        {
+            FilterTasks();
+        }
+
+        partial void OnSelectedSubProjectChanged(ProjectModel? value)
+        {
+            UpdateTasksForProject();
+        }
+
+        partial void OnSelectedStatisticsProjectChanged(ProjectModel? value)
+        {
+            UpdateStatistics();
+        }
+
+        partial void OnSelectedParentTaskChanged(TaskModel? value)
+        {
+            if (value != null && value.SubTasks == null)
+                value.SubTasks = new ObservableCollection<SubTaskModel>();
+
+            FilterSubTasks();
+        }
+
+        partial void OnSelectedPriorityFilterChanged(PriorityType? value)
+        {
+            FilterTasks();
+        }
+
+        partial void OnSelectedStatusFilterChanged(TaskStatusType? value)
+        {
+            FilterTasks();
         }
     }
 }

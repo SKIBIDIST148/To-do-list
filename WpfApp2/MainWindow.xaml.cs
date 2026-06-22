@@ -25,7 +25,11 @@ namespace WpfApp2
         private void Save_Click(object sender, RoutedEventArgs e)
         {
             vm.Save();
-            MessageBox.Show("Сохранено");
+            MessageBox.Show(
+            "Изменения успешно сохранены!",
+            "Сохранение",
+            MessageBoxButton.OK,
+            MessageBoxImage.Information);
         }
 
         protected override void OnClosing(
@@ -35,6 +39,5 @@ namespace WpfApp2
             base.OnClosing(e);
         }
 
-        
     }
 }

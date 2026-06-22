@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:WpfApp2"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="MainWindow" Height="500" Width="800">
     <Grid>
         <TabControl>
             <!-- ПРОЕКТЫ -->
@@ -37,10 +37,10 @@
                     <StackPanel Grid.Row="2"
                                 Orientation="Horizontal"
                                 HorizontalAlignment="Center">
-                        <Button Content="Добавить"
+                        <Button Content="Добавить" Padding="3" Margin="0,0,5,0"
                                 Command="{Binding AddProjectCommand}"/>
-                        <Button Content="Сохранить изменения"
-                                Command="{Binding EditProjectCommand}"/>
+                        <Button Content="Сохранить изменения" Margin="0,0,5,0"
+                                Command="{Binding SaveChangesCommand}"/>
                         <Button Content="Удалить"
                                 Command="{Binding DeleteProjectCommand}"/>
                     </StackPanel>
@@ -88,14 +88,14 @@
                     <Grid Grid.Column="1">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="163*"/>
+                            <RowDefinition Height="10*"/>
                         </Grid.RowDefinitions>
                         <TextBox Grid.Row="0"
                                  Height="30"
-                                 Margin="0 0 0 10"
+                                 Margin="5 0 0 10"
                                  Text="{Binding TaskSearchText}"/>
-                        <DataGrid Grid.Row="1"
+                        <DataGrid Grid.Row="1" Margin="5,0,0,0"
                                   ItemsSource="{Binding FilteredTasks}"
                                   SelectedItem="{Binding SelectedTask}"
                                   AutoGenerateColumns="False"
@@ -116,21 +116,62 @@
                                                     Binding="{Binding Title}"/>
                                 <DataGridTextColumn Header="Описание"
                                                     Binding="{Binding Description}"/>
-                                <DataGridTextColumn Header="Дедлайн"
-                                                    Binding="{Binding Deadline}"/>
-                                <DataGridTextColumn Header="Приоритет"
-                                                    Binding="{Binding Priority}"/>
-                                <DataGridTextColumn Header="Статус"
-                                                    Binding="{Binding Status}"/>
+                                <DataGridTemplateColumn Header="Дедлайн" Width="150">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Deadline, StringFormat=dd.MM.yyyy}"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+
+                                    <DataGridTemplateColumn.CellEditingTemplate>
+                                        <DataTemplate>
+                                            <DatePicker
+                                                SelectedDate="{Binding Deadline, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                Language="ru-RU"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellEditingTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Приоритет">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Priority}"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+
+                                    <DataGridTemplateColumn.CellEditingTemplate>
+                                        <DataTemplate>
+                                            <ComboBox
+                                                SelectedItem="{Binding Priority, Mode=TwoWay}"
+                                                ItemsSource="{Binding DataContext.Priorities,
+                                                RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellEditingTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Статус">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Status}"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+
+                                    <DataGridTemplateColumn.CellEditingTemplate>
+                                        <DataTemplate>
+                                            <ComboBox
+                                                SelectedItem="{Binding Status, Mode=TwoWay}"
+                                                ItemsSource="{Binding DataContext.Statuses,
+                                                RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellEditingTemplate>
+                                </DataGridTemplateColumn>
                             </DataGrid.Columns>
                         </DataGrid>
                         <StackPanel Grid.Row="2"
                                     Orientation="Horizontal"
                                     HorizontalAlignment="Center">
-                            <Button Content="Добавить"
+                            <Button Content="Добавить" Padding="3" Margin="0,0,5,0"
                                     Command="{Binding AddTaskCommand}"/>
-                            <Button Content="Сохранить изменения"
-                                    Command="{Binding EditTaskCommand}"/>
+                            <Button Content="Сохранить изменения" Margin="0,0,5,0"
+                                    Command="{Binding SaveChangesCommand}"/>
                             <Button Content="Удалить"
                                     Command="{Binding DeleteTaskCommand}"/>
                         </StackPanel>
@@ -180,9 +221,9 @@
                         </Grid.RowDefinitions>
                         <TextBox Grid.Row="0"
                                  Height="30"
-                                 Margin="0 0 0 10"
+                                 Margin="5 0 0 10"
                                  Text="{Binding SubTaskSearchText}"/>
-                        <DataGrid Grid.Row="1"
+                        <DataGrid Grid.Row="1" Margin="5,0,0,0"
                                   ItemsSource="{Binding FilteredSubTasks}"
                                   SelectedItem="{Binding SelectedSubTask}"
                                   AutoGenerateColumns="False"
@@ -197,10 +238,10 @@
                         <StackPanel Grid.Row="2"
                                     Orientation="Horizontal"
                                     HorizontalAlignment="Center">
-                            <Button Content="Добавить"
+                            <Button Content="Добавить" Margin="0,0,5,0" Padding="3"
                                     Command="{Binding AddSubTaskCommand}"/>
-                            <Button Content="Сохранить изменения"
-                                    Command="{Binding EditSubTaskCommand}"/>
+                            <Button Content="Сохранить изменения" Margin="0,0,5,0"
+                                    Command="{Binding SaveChangesCommand}"/>
                             <Button Content="Удалить"
                                     Command="{Binding DeleteSubTaskCommand}"/>
                         </StackPanel>
