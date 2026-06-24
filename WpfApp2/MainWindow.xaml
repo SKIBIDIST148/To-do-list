@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:WpfApp2"
         mc:Ignorable="d"
-        Title="MainWindow" Height="500" Width="800">
+        Title="MainWindow" Height="600" Width="800">
     <Grid>
         <TabControl>
             <!-- ПРОЕКТЫ -->
@@ -37,11 +37,11 @@
                     <StackPanel Grid.Row="2"
                                 Orientation="Horizontal"
                                 HorizontalAlignment="Center">
-                        <Button Content="Добавить" Padding="3" Margin="0,0,5,0"
+                        <Button Content="Добавить" Padding="3" Margin="0,5,5,0"
                                 Command="{Binding AddProjectCommand}"/>
-                        <Button Content="Сохранить изменения" Margin="0,0,5,0"
+                        <Button Content="Сохранить изменения" Margin="0,5,5,0"
                                 Command="{Binding SaveChangesCommand}"/>
-                        <Button Content="Удалить"
+                        <Button Content="Удалить" Margin="0,5,5,0"
                                 Command="{Binding DeleteProjectCommand}"/>
                     </StackPanel>
                 </Grid>
@@ -168,11 +168,11 @@
                         <StackPanel Grid.Row="2"
                                     Orientation="Horizontal"
                                     HorizontalAlignment="Center">
-                            <Button Content="Добавить" Padding="3" Margin="0,0,5,0"
+                            <Button Content="Добавить" Padding="2" Margin="0,5,5,0"
                                     Command="{Binding AddTaskCommand}"/>
-                            <Button Content="Сохранить изменения" Margin="0,0,5,0"
-                                    Command="{Binding SaveChangesCommand}"/>
-                            <Button Content="Удалить"
+                            <Button Content="Сохранить изменения" Padding="3" Margin="0,5,5,0"
+                                    Command="{Binding SaveChangesCommand}" Height="25"/>
+                            <Button Content="Удалить" Padding="3" Margin="0,5,5,0"
                                     Command="{Binding DeleteTaskCommand}"/>
                         </StackPanel>
                     </Grid>
@@ -238,11 +238,11 @@
                         <StackPanel Grid.Row="2"
                                     Orientation="Horizontal"
                                     HorizontalAlignment="Center">
-                            <Button Content="Добавить" Margin="0,0,5,0" Padding="3"
+                            <Button Content="Добавить" Margin="0,5,5,0" Padding="3"
                                     Command="{Binding AddSubTaskCommand}"/>
-                            <Button Content="Сохранить изменения" Margin="0,0,5,0"
+                            <Button Content="Сохранить изменения" Margin="0,5,5,0" Padding="3"
                                     Command="{Binding SaveChangesCommand}"/>
-                            <Button Content="Удалить"
+                            <Button Content="Удалить" Margin="0,5,5,0" Padding="3"
                                     Command="{Binding DeleteSubTaskCommand}"/>
                         </StackPanel>
                     </Grid>
