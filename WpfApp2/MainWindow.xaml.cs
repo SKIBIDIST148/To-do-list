@@ -14,11 +14,10 @@ namespace WpfApp2
     {
         private MainViewModel vm;
 
-        public MainWindow()
+        public MainWindow(MainViewModel viewModel)
         {
             InitializeComponent();
-
-            vm = new MainViewModel();
+            vm = viewModel;
             DataContext = vm;
         }
 

@@ -10,6 +10,8 @@ namespace WpfApp2.Models
     {
         public Guid Id { get; set; } = Guid.NewGuid();
 
+        public Guid TaskId { get; set; }
+
         public string Name { get; set; }
 
         public bool IsCompleted { get; set; }

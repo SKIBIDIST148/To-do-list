@@ -2,6 +2,8 @@
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.ObjectModel;
 using System.Windows;
+using Microsoft.EntityFrameworkCore;
+using WpfApp2.Data;
 using WpfApp2.Models;
 using WpfApp2.Services;
 
@@ -78,8 +80,19 @@ namespace WpfApp2.ViewModels
 
         // ===== КОНСТРУКТОР =====
 
+        private readonly PostgresTodoService _dataService;
+
         public MainViewModel()
         {
+            var connectionString = Environment.GetEnvironmentVariable("TODO_DB_CONNECTION");
+            if (string.IsNullOrWhiteSpace(connectionString))
+                throw new InvalidOperationException("Не задана переменная окружения TODO_DB_CONNECTION. Настройте PostgreSQL согласно README.md.");
+
+            var options = new DbContextOptionsBuilder<TodoDbContext>()
+                .UseNpgsql(connectionString)
+                .Options;
+            _dataService = new PostgresTodoService(options);
+
             Load();
 
             FilterProjects();
@@ -401,23 +414,18 @@ namespace WpfApp2.ViewModels
         }
 
 
-        // ===== JSON =====
+        // ===== PostgreSQL =====
 
         public void Save()
         {
-            JsonService.Save("tasks.json", Tasks);
-            JsonService.Save("projects.json", Projects);
+            _dataService.Save(Projects, Tasks);
         }
 
         private void Load()
         {
-            Tasks = JsonService.Load<ObservableCollection<TaskModel>>
-                ("tasks.json")
-                ?? new ObservableCollection<TaskModel>();
-
-            Projects = JsonService.Load<ObservableCollection<ProjectModel>>
-                ("projects.json")
-                ?? new ObservableCollection<ProjectModel>();
+            var data = _dataService.Load();
+            Projects = data.Projects;
+            Tasks = data.Tasks;
         }
 
         //-----------
