@@ -79,7 +79,8 @@
                                    Text="Фильтр по статусу"/>
                         <ComboBox SelectedItem="{Binding SelectedStatusFilter}"
                                   ItemsSource="{Binding Statuses}"/>
-                        <Button Content="Показать все задачи"
+                        <Button x:Name="ShowAllTasksButton"
+                                   Content="Показать все задачи"
                                    Command="{Binding ShowAllTasksCommand}"
                                    Width="180"
                                    Margin="5"/>
@@ -260,7 +261,8 @@
                               Grid.Column="0">
                         <StackPanel Margin="10">
                             <TextBlock Text="Выберите проект:" FontWeight="Bold"/>
-                            <ComboBox ItemsSource="{Binding Projects}"
+                            <ComboBox x:Name="StatisticsProjectCombo"
+                                ItemsSource="{Binding Projects}"
                                 SelectedItem="{Binding SelectedStatisticsProject}"
                                 Width="200">
                                 <ComboBox.ItemTemplate>

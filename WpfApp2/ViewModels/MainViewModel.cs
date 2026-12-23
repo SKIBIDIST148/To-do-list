@@ -80,18 +80,19 @@ namespace WpfApp2.ViewModels
 
         // ===== КОНСТРУКТОР =====
 
-        private readonly PostgresTodoService _dataService;
+        private readonly ITodoService _dataService;
+        private readonly IDialogService _dialogs;
 
         public MainViewModel()
+            : this(CreateDefaultService(), new MessageBoxDialogService())
         {
-            var connectionString = Environment.GetEnvironmentVariable("TODO_DB_CONNECTION");
-            if (string.IsNullOrWhiteSpace(connectionString))
-                throw new InvalidOperationException("Не задана переменная окружения TODO_DB_CONNECTION. Настройте PostgreSQL согласно README.md.");
+        }
 
-            var options = new DbContextOptionsBuilder<TodoDbContext>()
-                .UseNpgsql(connectionString)
-                .Options;
-            _dataService = new PostgresTodoService(options);
+        /// <summary>Creates a view model over the given data and dialog services (used by tests).</summary>
+        public MainViewModel(ITodoService dataService, IDialogService dialogs)
+        {
+            _dataService = dataService;
+            _dialogs = dialogs;
 
             Load();
 
@@ -100,16 +101,24 @@ namespace WpfApp2.ViewModels
             UpdateStatistics();
         }
 
+        private static ITodoService CreateDefaultService()
+        {
+            var connectionString = Environment.GetEnvironmentVariable("TODO_DB_CONNECTION");
+            if (string.IsNullOrWhiteSpace(connectionString))
+                throw new InvalidOperationException("Не задана переменная окружения TODO_DB_CONNECTION. Настройте PostgreSQL согласно README.md.");
+
+            var options = new DbContextOptionsBuilder<TodoDbContext>()
+                .UseNpgsql(connectionString)
+                .Options;
+            return new PostgresTodoService(options);
+        }
+
         [RelayCommand]
         private void SaveChanges()
         {
             Save();
 
-            MessageBox.Show(
-                "Изменения успешно сохранены!",
-                "Сохранение",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
+            _dialogs.ShowInfo("Изменения успешно сохранены!", "Сохранение");
         }
 
 
@@ -135,13 +144,7 @@ namespace WpfApp2.ViewModels
             if (SelectedProject == null)
                 return;
 
-            var result = MessageBox.Show(
-                "Удалить проект?",
-                "Подтверждение",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Question);
-
-            if (result == MessageBoxResult.Yes)
+            if (_dialogs.Confirm("Удалить проект?", "Подтверждение"))
             {
                 Projects.Remove(SelectedProject);
 
@@ -173,13 +176,14 @@ namespace WpfApp2.ViewModels
         {
             if (SelectedTaskProject == null)
             {
-                MessageBox.Show("Выберите проект");
+                _dialogs.ShowWarning("Выберите проект", "Задачи");
                 return;
             }
 
             Tasks.Add(new TaskModel()
             {
                 Title = "Новая задача",
+                Description = string.Empty,
                 Deadline = DateTime.Now.AddDays(1),
                 Priority = PriorityType.Medium,
                 Status = TaskStatusType.New,
@@ -195,17 +199,11 @@ namespace WpfApp2.ViewModels
         {
             if (SelectedTask == null)
             {
-                MessageBox.Show("Выберите задачу");
+                _dialogs.ShowWarning("Выберите задачу", "Удаление задачи");
                 return;
             }
 
-            MessageBoxResult result = MessageBox.Show(
-                $"Удалить задачу \"{SelectedTask.Title}\"?",
-                "Подтверждение удаления",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Question);
-
-            if (result == MessageBoxResult.Yes)
+            if (_dialogs.Confirm($"Удалить задачу \"{SelectedTask.Title}\"?", "Подтверждение удаления"))
             {
                 Tasks.Remove(SelectedTask);
 
@@ -272,7 +270,7 @@ namespace WpfApp2.ViewModels
         {
             if (SelectedParentTask == null)
             {
-                MessageBox.Show("Выберите задачу");
+                _dialogs.ShowWarning("Выберите задачу", "Подзадачи");
                 return;
             }
 
@@ -284,7 +282,8 @@ namespace WpfApp2.ViewModels
                 new SubTaskModel()
                 {
                     Name = "Новая подзадача",
-                    IsCompleted = false
+                    IsCompleted = false,
+                    TaskId = SelectedParentTask.Id
                 });
 
             FilterSubTasks();
@@ -298,17 +297,11 @@ namespace WpfApp2.ViewModels
             if (SelectedParentTask == null ||
                 SelectedSubTask == null)
             {
-                MessageBox.Show("Выберите подзадачу");
+                _dialogs.ShowWarning("Выберите подзадачу", "Удаление подзадачи");
                 return;
             }
 
-            MessageBoxResult result = MessageBox.Show(
-                $"Удалить подзадачу \"{SelectedSubTask.Name}\"?",
-                "Подтверждение удаления",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Question);
-
-            if (result == MessageBoxResult.Yes)
+            if (_dialogs.Confirm($"Удалить подзадачу \"{SelectedSubTask.Name}\"?", "Подтверждение удаления"))
             {
                 SelectedParentTask.SubTasks.Remove(SelectedSubTask);
 

@@ -13,7 +13,7 @@ namespace WpfApp2.Models
 
         public string Title { get; set; }
 
-        public string Description { get; set; }
+        public string Description { get; set; } = string.Empty;
 
         public DateTime Deadline { get; set; }
 

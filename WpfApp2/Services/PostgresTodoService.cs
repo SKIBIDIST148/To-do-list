@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using Microsoft.EntityFrameworkCore;
 using WpfApp2.Data;
 using WpfApp2.Models;
@@ -8,7 +8,7 @@ namespace WpfApp2.Services;
 /// <summary>
 /// Loads and persists project, task, and subtask data in PostgreSQL.
 /// </summary>
-public sealed class PostgresTodoService(DbContextOptions<TodoDbContext> options)
+public sealed class PostgresTodoService(DbContextOptions<TodoDbContext> options) : ITodoService
 {
     /// <summary>Reads all projects and tasks together with their subtasks.</summary>
     public (ObservableCollection<ProjectModel> Projects, ObservableCollection<TaskModel> Tasks) Load()
@@ -85,7 +85,8 @@ public sealed class PostgresTodoService(DbContextOptions<TodoDbContext> options)
                 }
                 else
                 {
-                    stored.SubTasks.Add(subTask);
+                    subTask.TaskId = task.Id;
+                    db.SubTasks.Add(subTask);
                 }
             }
         }
